@@ -13,9 +13,6 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="AetherimMod">
-      <UniqueIdentifier>{6d685c60-8b81-4cc2-a6ed-e6c4829be7e1}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MinHookMod">
       <UniqueIdentifier>{8c4ac573-5d1e-4539-a0a2-305129e938fe}</UniqueIdentifier>
     </Filter>
@@ -26,33 +23,6 @@
   <ItemGroup>
     <ClInclude Include="framework.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\api.hpp">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\class.hpp">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\field.hpp">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\il2cpp_internals.h">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\image.hpp">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\method.hpp">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\table_defs.h">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\type.hpp">
-      <Filter>AetherimMod</Filter>
-    </ClInclude>
-    <ClInclude Include="AetherimMod\wrapper.hpp">
-      <Filter>AetherimMod</Filter>
     </ClInclude>
     <ClInclude Include="MinHookMod\buffer.h">
       <Filter>MinHookMod</Filter>

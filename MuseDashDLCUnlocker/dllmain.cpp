@@ -1,52 +1,45 @@
 #include <Windows.h>
+#include <cstdio>
 #include "MinHookMod/mhook.h"
-#include "AetherimMod/api.hpp"
-#include "AetherimMod/wrapper.hpp"
 
-struct handle_data {
-    unsigned long process_id;
-    HWND window_handle;
-};
+using BIsDlcInstalled_t = __int64(__fastcall*)(__int64, __int64);
 
-BOOL CALLBACK EnumWindowsCallback(HWND handle, LPARAM lParam)
+static BIsDlcInstalled_t original_BIsDlcInstalled = nullptr;
+
+static __int64 __fastcall hooked_BIsDlcInstalled(
+    __int64 a1,
+    __int64 a2)
 {
-    handle_data& data = *(handle_data*)lParam;
-    unsigned long process_id = 0;
-    GetWindowThreadProcessId(handle, &process_id);
-    if (data.process_id != process_id || !(GetWindow(handle, GW_OWNER) == (HWND)0 && IsWindowVisible(handle)))
-        return TRUE;
-    data.window_handle = handle;
-    return FALSE;
+    printf("[SteamAPI] BIsDlcInstalled called\n");
+
+    return  (a2 == 2593750U || a2 == 1055810U);
 }
 
-HWND FindMainWindow(unsigned long process_id)
+static void Main()
 {
-    handle_data data = {};
-    data.process_id = process_id;
-    data.window_handle = 0;
-    EnumWindows(EnumWindowsCallback, (LPARAM)&data);
-    return data.window_handle;
-}
-
-static bool Steamworks_SteamApps__BIsDlcInstalled(unsigned int nAppID, const MethodInfo *method)
-{
-	if (nAppID == 2593750U || nAppID == 1055810U) // Muse Dash DLC App ID
-		return true;
-	return false;
-}
-
-static void Main() 
-{
-    while (!FindMainWindow(GetCurrentProcessId()))
+    while (!GetModuleHandleA("steam_api64.dll"))
         Sleep(50);
-	Sleep(1000);
-    MH_Initialize();
-    Il2cpp::initialize();
-    const auto il2cppImages = std::make_unique<Wrapper>();
-	const auto steamworksDotNet = il2cppImages->get_image("com.rlabrecque.steamworks.net.dll");
-	Il2CppMethodPointer Steamworks_SteamApps__BIsDlcInstalled_ptr = steamworksDotNet->get_class("SteamApps", "Steamworks")->get_method("BIsDlcInstalled", 1)->methodPointer;
-    MH_CreateHook(reinterpret_cast<LPVOID*>(Steamworks_SteamApps__BIsDlcInstalled_ptr), &Steamworks_SteamApps__BIsDlcInstalled, nullptr);
-    MH_EnableHook(MH_ALL_HOOKS);
+
+    HMODULE steam = GetModuleHandleA("steam_api64.dll");
+
+    auto target = reinterpret_cast<LPVOID>(
+        GetProcAddress(steam, "SteamAPI_ISteamApps_BIsDlcInstalled")
+        );
+
+    if (!target)
+        return;
+
+    if (MH_Initialize() != MH_OK)
+        return;
+
+    if (MH_CreateHook(
+        target,
+        &hooked_BIsDlcInstalled,
+        reinterpret_cast<LPVOID*>(&original_BIsDlcInstalled)
+    ) != MH_OK)
+        return;
+
+    MH_EnableHook(target);
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReserved)
