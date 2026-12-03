@@ -10,9 +10,7 @@ static __int64 __fastcall hooked_BIsDlcInstalled(
     __int64 a1,
     __int64 a2)
 {
-    printf("[SteamAPI] BIsDlcInstalled called\n");
-
-    return  (a2 == 2593750U || a2 == 1055810U);
+    return  (a2 == 2593750U || a2 == 1055810U) || original_BIsDlcInstalled(a1, a2);
 }
 
 static void Main()
